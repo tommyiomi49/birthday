@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Birthday Greeting Card</title>
+
+<style>
+/* ==========================
+   GLOBAL STYLES
+========================== */
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+}
+
+body{
+    font-family: "Poppins", sans-serif;
+    overflow:hidden;
+    background: linear-gradient(
+        135deg,
+        #0f172a,
+        #1e293b,
+        #312e81
+    );
+    color:white;
+    height:100vh;
+}
+
+/* ==========================
+   PAGE SYSTEM
+========================== */
+.page{
+    position:absolute;
+    inset:0;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    flex-direction:column;
+    transition:opacity 1s ease;
+}
+
+.hidden{
+    opacity:0;
+    pointer-events:none;
+}
+
+/* ==========================
+   HOME PAGE
+========================== */
+.hero-title{
+    font-size:clamp(3rem,8vw,6rem);
+    font-weight:700;
+    cursor:pointer;
+    text-align:center;
+    text-shadow:0 0 20px rgba(255,255,255,.25);
+    animation:pulse 2.5s infinite ease-in-out;
+}
+
+.hero-sub{
+    margin-top:15px;
+    opacity:.8;
+    font-size:1rem;
+    letter-spacing:2px;
+}
+
+@keyframes pulse{
+    0%,100%{
+        transform:translateY(0px) scale(1);
+    }
+    50%{
+        transform:translateY(-8px) scale(1.04);
+    }
+}
+
+/* ==========================
+   CARD PAGE
+========================== */
+.card-scene{
+    perspective:1600px;
+    width:min(90vw,450px);
+    height:min(60vw,300px);
+    position:relative;
+}
+
+.card{
+    position:relative;
+    width:100%;
+    height:100%;
+    transform-style:preserve-3d;
+}
+
+/* Front Cover */
+.card-front{
+    position:absolute;
+    width:100%;
+    height:100%;
+    background:
+        linear-gradient(
+            135deg,
+            #ff7eb3,
+            #ff758c
+        );
+    border-radius:18px;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    font-size:2rem;
+    font-weight:bold;
+    box-shadow:
+        0 20px 40px rgba(0,0,0,.35);
+    transform-origin:left;
+    backface-visibility:hidden;
+    z-index:2;
+}
+
+.card-front::before{
+    content:"🎂";
+    position:absolute;
+    top:25px;
+    font-size:3rem;
+}
+
+/* Inside */
+.card-inside{
+    position:absolute;
+    width:100%;
+    height:100%;
+    background:white;
+    color:#333;
+    border-radius:18px;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    font-size:1.5rem;
+    box-shadow:
+        inset 0 0 20px rgba(0,0,0,.08);
+}
+
+/* Opening Animation */
+.open .card-front{
+    animation:openCard 2.2s forwards ease-in-out;
+}
+
+@keyframes openCard{
+    0%{
+        transform:rotateY(0deg);
+    }
+    100%{
+        transform:rotateY(-170deg);
+    }
+}
+
+/* ==========================
+   MESSAGE MODAL
+========================== */
+.modal{
+    position:fixed;
+    inset:0;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    background:rgba(0,0,0,.45);
+    opacity:0;
+    visibility:hidden;
+    transition:.8s ease;
+    padding:20px;
+}
+
+.modal.show{
+    opacity:1;
+    visibility:visible;
+}
+
+.modal-content{
+    width:min(90%,550px);
+    background:rgba(255,255,255,.96);
+    color:#222;
+    border-radius:24px;
+    padding:35px;
+    text-align:center;
+    transform:translateY(30px);
+    transition:.8s ease;
+    box-shadow:
+        0 20px 50px rgba(0,0,0,.25);
+}
+
+.modal.show .modal-content{
+    transform:translateY(0);
+}
+
+.modal h2{
+    margin-bottom:15px;
+    color:#ff4d8d;
+}
+
+.modal p{
+    line-height:1.8;
+    font-size:1.05rem;
+}
+
+/* ==========================
+   CONFETTI CANVAS
+========================== */
+#confetti{
+    position:fixed;
+    inset:0;
+    pointer-events:none;
+}
+
+/* ==========================
+   MOBILE
+========================== */
+@media(max-width:600px){
+
+    .card-scene{
+        width:90vw;
+        height:58vw;
+    }
+
+    .modal-content{
+        padding:25px;
+    }
+
+    .modal p{
+        font-size:.95rem;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<canvas id="confetti"></canvas>
+
+<!-- ==========================
+     PAGE 1
+========================== -->
+<section id="homePage" class="page">
+    <h1 class="hero-title" id="openBtn">
+        🎉 Happy Birthday 🎉
+    </h1>
+
+    <p class="hero-sub">
+        (Click to open your card)
+    </p>
+</section>
+
+<!-- ==========================
+     PAGE 2
+========================== -->
+<section id="cardPage" class="page hidden">
+
+    <div class="card-scene">
+        <div class="card" id="birthdayCard">
+
+            <div class="card-front">
+                Happy Birthday
+            </div>
+
+            <div class="card-inside">
+                🎁 Trixie
+            </div>
+
+        </div>
+    </div>
+
+</section>
+
+<!-- ==========================
+     MESSAGE MODAL
+========================== -->
+<div class="modal" id="messageModal">
+    <div class="modal-content">
+
+        <h2>🎂 Happy Birthday! 🎂</h2>
+
+        <p>
+            Happy birthday girl,
+            wishing you all the best and more birthdayyyyssss to come.
+            Mabuhay ka hanggang kelan mo gusto!
+            Lagi mong tatandaan na importante ka ha!
+            <br><br>
+            May this new year of your life bring
+            exciting opportunities, beautiful
+            adventures, and endless reasons to smile.
+            <br><br>
+            LOVE, Anna May ❤️
+        </p>
+
+    </div>
+</div>
+
+<script>
+/* =====================================
+   PAGE TRANSITION
+===================================== */
+
+const openBtn = document.getElementById("openBtn");
+const homePage = document.getElementById("homePage");
+const cardPage = document.getElementById("cardPage");
+const birthdayCard = document.getElementById("birthdayCard");
+const modal = document.getElementById("messageModal");
+
+openBtn.addEventListener("click", () => {
+
+    // Fade out home
+    homePage.classList.add("hidden");
+
+    // Fade in next page
+    setTimeout(() => {
+
+        cardPage.classList.remove("hidden");
+
+        // Start card opening animation
+        birthdayCard.classList.add("open");
+
+        // Launch confetti
+        startConfetti();
+
+        // Show message after card opens
+        setTimeout(() => {
+            modal.classList.add("show");
+        }, 2300);
+
+    }, 800);
+});
+
+
+/* =====================================
+   CONFETTI EFFECT
+===================================== */
+
+const canvas = document.getElementById("confetti");
+const ctx = canvas.getContext("2d");
+
+let particles = [];
+
+function resizeCanvas(){
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+}
+resizeCanvas();
+window.addEventListener("resize", resizeCanvas);
+
+function createConfetti(){
+
+    particles = [];
+
+    const colors = [
+        "#ff4d6d",
+        "#ffd166",
+        "#06d6a0",
+        "#118ab2",
+        "#8338ec",
+        "#ffffff"
+    ];
+
+    for(let i=0;i<180;i++){
+
+        particles.push({
+            x: canvas.width / 2,
+            y: canvas.height / 3,
+            size: Math.random() * 8 + 4,
+            color: colors[Math.floor(Math.random()*colors.length)],
+            speedX:(Math.random()-0.5)*12,
+            speedY:(Math.random()-0.5)*12 - 4,
+            gravity:0.12,
+            rotation:Math.random()*360
+        });
+    }
+}
+
+function animateConfetti(){
+
+    ctx.clearRect(0,0,canvas.width,canvas.height);
+
+    particles.forEach((p,index)=>{
+
+        p.speedY += p.gravity;
+        p.x += p.speedX;
+        p.y += p.speedY;
+        p.rotation += 4;
+
+        ctx.save();
+
+        ctx.translate(p.x,p.y);
+        ctx.rotate(p.rotation * Math.PI/180);
+
+        ctx.fillStyle = p.color;
+        ctx.fillRect(
+            -p.size/2,
+            -p.size/2,
+            p.size,
+            p.size
+        );
+
+        ctx.restore();
+
+        if(p.y > canvas.height + 50){
+            particles.splice(index,1);
+        }
+    });
+
+    if(particles.length){
+        requestAnimationFrame(animateConfetti);
+    }
+}
+
+function startConfetti(){
+    createConfetti();
+    animateConfetti();
+}
+</script>
+
+</body>
+</html>
